@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f1">
+  <meta name="description" content="Meteo ora per ora e previsioni a confronto per Colere, Monte Pora e Foppolo.">
+  <title>Meteo in quota · Colere, Monte Pora e Foppolo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a3730'/%3E%3Cpath d='m4 23 9-15 6 9 3-5 6 11H4z' fill='none' stroke='%23daf493' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="interface.css">
+  <link rel="stylesheet" href="map/leaflet.css">
+  <link rel="stylesheet" href="map/map.css">
+  <script defer src="weather.js"></script>
+  <script defer src="forecast.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Vai al contenuto</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#home">
+        <svg viewBox="0 0 36 32" width="36" height="32" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 26 14 6 22 19 26 13 34 26H2Z"/><path d="m9 15 5 2 5-2M2 29h32"/></svg>
+        <span>Meteo in quota</span>
+      </a>
+      <nav aria-label="Sezioni">
+        <a href="#home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7M5 10v10h14V10m-9 10v-6h4v6"/></svg><span>Home</span></a><a href="#confronto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h18M3 17h18M8 4v6m8 4v6"/></svg><span>Confronto</span></a><a href="#grafici"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19V5m0 14h18M6 14l5-4 4 2 5-6"/></svg><span>Grafici</span></a><a href="#modelli"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 9-5 9 5-9 5-9-5Zm0 5 9 5 9-5M3 18l9 5 9-5"/></svg><span>Modelli</span></a>
+      </nav>
+      <button id="refresh" class="refresh" type="button" aria-label="Aggiorna meteo, piste e impianti" title="Aggiorna meteo, piste e impianti">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5m-4.1-3a7.5 7.5 0 0 1 12.6-3L20 9M4 15l2.5 3a7.5 7.5 0 0 0 12.6-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Aggiorna</span>
+      </button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section id="home" data-page aria-labelledby="home-title">
+      <div class="hero" id="hero">
+        <div class="wrap hero-inner">
+          <div class="station-rail"><span>Stazione</span><div class="station-switch" id="station-switch" role="group" aria-label="Stazione sciistica"></div></div>
+          <div class="hero-main">
+            <figure class="resort-photo">
+              <picture class="scenery" id="scenery" aria-hidden="true">
+                <source id="scenery-mobile" media="(max-width: 650px)" srcset="scenery/colere-mobile.webp">
+                <img id="scenery-photo" src="scenery/colere-main.webp" alt="" width="1200" height="680" decoding="async" fetchpriority="high">
+              </picture>
+              <div class="photo-copy">
+                <p id="hero-area" class="location-area">Val di Scalve</p>
+                <h1 id="home-title" tabindex="-1">Colere</h1>
+              </div>
+              <div class="photo-tools"><button type="button" class="view-toggle" id="open-map" aria-controls="ski-map">Mappa piste</button><span id="image-label">Foto storica · Presolana</span></div>
+            </figure>
+            <div class="hero-copy">
+              <div class="hero-quota"><div data-quota class="quota" role="group" aria-label="Quota della previsione"></div><p id="hero-altitude"></p></div>
+              <div class="now" id="now" aria-live="polite"></div>
+              <div id="primary-links" class="link-pair"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="wrap content hourly-content">
+        <div class="section-head">
+          <div><h2>Ora per ora</h2><p id="update-status" role="status">Caricamento delle previsioni…</p></div>
+
+        </div>
+        <div class="hour-tools">
+          <div class="hour-controls" id="hour-days" role="group" aria-label="Giorno delle previsioni orarie"></div>
+          <label class="field jump-hours">Fascia oraria<select id="hour-jump" aria-controls="hours"></select></label>
+          <div class="hour-arrows" aria-label="Scorri le ore"><button type="button" id="hours-back" aria-label="Ore precedenti">‹</button><button type="button" id="hours-next" aria-label="Ore successive">›</button></div>
+        </div>
+        <div class="hours" id="hours" tabindex="0" role="region" aria-label="Previsioni orarie scorrevoli"></div>
+        <div id="hour-reading" class="hour-reading" aria-live="polite"></div>
+        <section id="ski-map" aria-labelledby="map-title">
+          <div class="map-head">
+            <h2 tabindex="-1" id="map-title">Mappa delle piste</h2>
+            <div class="map-tabs" role="group" aria-label="Comprensorio sulla mappa">
+              <button data-place="colere">Colere</button><button data-place="foppolo">Foppolo</button><button data-place="pora">Monte Pora</button>
+            </div>
+          </div>
+          <div class="map-frame">
+            <div id="atlas" aria-label="Mappa interattiva delle piste"></div>
+            <button type="button" id="recenter" aria-label="Inquadra il comprensorio" title="Inquadra il comprensorio">◎</button>
+          </div>
+          <div class="map-foot">
+            <div class="map-key"><span>Blu</span><span>Rosse</span><span>Nere</span><span>Impianti</span><span>Rifugi</span></div>
+            <select id="map-list" aria-label="Seleziona pista, impianto o rifugio"></select>
+          </div>
+          <div class="map-meta"><span id="map-feedback" role="status">Caricamento mappa…</span><a id="map-source" target="_blank" rel="noopener">Bollettino ufficiale</a></div>
+        </section>
+        <section class="station-links" aria-labelledby="station-links-title">
+          <h2 id="station-links-title">Sulle piste</h2>
+          <p>Mappe, impianti e webcam delle tre stazioni.</p>
+          <div id="station-links" class="station-links-grid"></div>
+        </section>
+      </div>
+    </section>
+    <section id="confronto" class="wrap content" data-page hidden aria-labelledby="compare-title">
+      <div class="section-head page-head"><div><h1 id="compare-title" tabindex="-1">Confronto</h1><p>Le tre stazioni, nello stesso giorno e alla quota selezionata.</p></div></div>
+      <div class="toolbar" data-filters></div>
+      <div id="compare-cards" class="compare-cards"></div>
+      <div id="comparison"></div>
+      <p class="note">La neve al suolo è stimata dal modello alle 12:00 locali.</p>
+      <details class="panel table-panel"><summary>Tabella completa delle previsioni</summary><div id="forecast-table" class="table-scroll" tabindex="0" role="region" aria-label="Tabella scorrevole delle previsioni"></div></details>
+    </section>
+    <section id="grafici" class="wrap content" data-page hidden aria-labelledby="chart-title">
+      <div class="section-head page-head"><div><h1 id="chart-title" tabindex="-1">Grafici</h1><p>Previsioni a confronto giorno per giorno.</p></div></div>
+      <div class="chart-toolbar">
+        <div class="toolbar" data-filters></div>
+        <div id="chart-legend" class="legend"></div>
+      </div>
+      <p class="note">Tocca un grafico o usa le frecce per scegliere il giorno.</p>
+      <div id="chart-jump" class="chart-jump" aria-label="Vai a un grafico"></div>
+      <div class="chart-grid" id="charts"></div>
+    </section>
+    <section id="modelli" class="wrap content" data-page hidden aria-labelledby="model-title">
+      <div class="section-head page-head"><div><h1 id="model-title" tabindex="-1">Modelli</h1><p>Confronta le previsioni delle diverse fonti per le tre stazioni.</p></div></div>
+      <div class="toolbar" data-filters></div>
+      <p id="model-status" role="status"></p>
+      <div id="model-agreement"></div>
+      <div id="model-cards" class="model-grid"></div>
+      <p class="note">Best Match è la selezione automatica di Open-Meteo. La probabilità di precipitazioni è mostrata per Best Match quando disponibile. Copertura, orizzonte e variabili cambiano tra i modelli.</p>
+      <details class="panel table-panel" id="source-notes">
+        <summary>Fonti, quote e aggiornamenti</summary>
+        <p class="note">I grafici e le tabelle usano le previsioni di Best Match. La mediana e l’intervallo misurano l’accordo tra le uscite indipendenti disponibili.</p>
+        <p class="note">Il sito interroga Open-Meteo all’apertura e ogni 30 minuti mentre rimane aperto. Le quote sono punti di riferimento della previsione. A Foppolo il punto in vetta è il <a href="https://www.visitbergamo.net/en/oggetto/montebello/" target="_blank" rel="noopener noreferrer">Rifugio Montebello</a>.</p>
+        <p class="note">Fotografie storiche, ritagliate e ottimizzate per il sito. <a href="https://commons.wikimedia.org/wiki/File:Presolananord.jpg">Parete nord della Presolana</a>, pubblico dominio. <a href="https://commons.wikimedia.org/wiki/File:Monte_Pora_innevato.jpg">Monte Pora dallo Scanapà</a>, Ananke88, 20 gennaio 2008, pubblico dominio. <a href="https://commons.wikimedia.org/wiki/File:Foppolo_winter.JPG">Foppolo d’inverno</a>, Gabriele Bellotti, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.</p>
+      </details>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap"><strong>Meteo in quota</strong><span>Previsioni fornite da <a href="https://open-meteo.com/en/docs">Open-Meteo</a></span></div></footer>
+  <div id="chart-tooltip" class="tooltip" role="tooltip" hidden></div>
+</body>
+</html>
